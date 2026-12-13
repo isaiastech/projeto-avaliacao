@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'user'
         );
 
-        header('Location: ../index.php');
+        header('Location: ../index.php?pendente=1');
         exit;
 
     } catch (Exception $e) {

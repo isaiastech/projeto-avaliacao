@@ -20,6 +20,21 @@ require_once __DIR__ . '/../../vendor/autoload.php';
 use class\data\Database;
 
 $db = new Database();
+$usuarioSessao = $db->getResultFromQuery(
+    "SELECT nivel, ativo FROM usuarios WHERE id = ?",
+    [(int) $_SESSION['usuario_id']]
+)->fetch_assoc();
+
+if (
+    !$usuarioSessao ||
+    (int) $usuarioSessao['ativo'] !== 1 ||
+    !in_array($usuarioSessao['nivel'], ['admin', 'gerente'], true)
+) {
+    header('Location: /logout.php');
+    exit;
+}
+
+$_SESSION['nivel'] = $usuarioSessao['nivel'];
 
 $mensagem = '';
 $erro = '';
@@ -37,6 +52,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $id = (int) $_POST['id'];
         $nivel = $_POST['nivel'];
         $ativo = (int) $_POST['ativo'];
+
+        $papeisPermitidos = $_SESSION['nivel'] === 'admin'
+            ? ['user', 'avaliador', 'gerente', 'admin']
+            : ['user', 'avaliador', 'gerente'];
+
+        if (!in_array($nivel, $papeisPermitidos, true)) {
+            throw new Exception('Perfil informado é inválido.');
+        }
+
+        if (!in_array($ativo, [0, 1], true)) {
+            throw new Exception('Status informado é inválido.');
+        }
 
         // gerente não pode alterar admin
         if ($_SESSION['nivel'] === 'gerente') {
@@ -248,7 +275,7 @@ $usuarios = $db->getResultFromQuery(
                                     <option
                                         value="0"
                                         <?= !$usuario['ativo'] ? 'selected' : '' ?>>
-                                        Inativo
+                                        Pendente / Inativo
                                     </option>
 
                                 </select>

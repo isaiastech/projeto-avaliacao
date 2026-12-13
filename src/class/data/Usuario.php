@@ -78,7 +78,7 @@ class Usuario
                     ?,
                     ?,
                     ?,
-                    1
+                    0
                 )";
 
         return $this->db->execute(

@@ -7,6 +7,9 @@ require_once __DIR__ . '/vendor/autoload.php';
 use class\data\Usuario;
 
 $erro = '';
+$mensagem = isset($_GET['pendente'])
+    ? 'Cadastro enviado. Aguarde a aprovação do administrador.'
+    : '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -22,6 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$usuario) {
             throw new Exception('E-mail ou senha inválidos.');
         }
+
+        session_regenerate_id(true);
 
         $_SESSION['usuario_id'] = $usuario['id'];
         $_SESSION['nome'] = $usuario['nome'];
@@ -84,6 +89,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php if (!empty($erro)): ?>
               <div class="alert alert-danger">
                 <?= htmlspecialchars($erro) ?>
+              </div>
+            <?php endif; ?>
+            <?php if (!empty($mensagem)): ?>
+              <div class="alert alert-success">
+                <?= htmlspecialchars($mensagem) ?>
               </div>
             <?php endif; ?>
 					<div class="wrap-input100 validate-input" data-validate = "Valid email is required: ex@abc.xyz">

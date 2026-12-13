@@ -18,6 +18,29 @@ try {
     }
 
     $avaliadorId = (int) $_SESSION['usuario_id'];
+    $db = new Database();
+
+    $usuarioSessao = $db->getResultFromQuery(
+        "SELECT nivel, ativo FROM usuarios WHERE id = ?",
+        [$avaliadorId]
+    )->fetch_assoc();
+
+    if (
+        !$usuarioSessao ||
+        (int) $usuarioSessao['ativo'] !== 1 ||
+        !in_array(
+            $usuarioSessao['nivel'],
+            ['avaliador', 'gerente', 'admin'],
+            true
+        )
+    ) {
+        throw new Exception(
+            'Você não possui autorização para realizar avaliações.'
+        );
+    }
+
+    $_SESSION['nivel'] = $usuarioSessao['nivel'];
+
     $avaliadoId  = (int) ($_POST['avaliado_id'] ?? 0);
     $notas       = $_POST['nota'] ?? [];
 

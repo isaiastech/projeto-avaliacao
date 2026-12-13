@@ -13,6 +13,27 @@ if ($_SESSION['nivel'] === 'user') {
 }
 use class\data\Database;
 
+$db = new Database();
+$usuarioSessao = $db->getResultFromQuery(
+    "SELECT nivel, ativo FROM usuarios WHERE id = ?",
+    [(int) $_SESSION['usuario_id']]
+)->fetch_assoc();
+
+if (
+    !$usuarioSessao ||
+    (int) $usuarioSessao['ativo'] !== 1
+) {
+    header('Location: /logout.php');
+    exit;
+}
+
+$_SESSION['nivel'] = $usuarioSessao['nivel'];
+
+if ($_SESSION['nivel'] === 'user') {
+    header('Location: aguardando_autorizacao.php');
+    exit;
+}
+
 ?>
 
 <!DOCTYPE html>
